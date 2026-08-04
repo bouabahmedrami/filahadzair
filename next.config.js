@@ -1,7 +1,7 @@
 /** @type {import('next').NextConfig} */
 const withPWA = require('next-pwa')({
   dest: 'public',
-  disable: process.env.NODE_ENV === 'development',
+  disable: true, // TEMP: disabled to isolate white-screen issue
   register: true,
   skipWaiting: true,
   cleanupOutdatedCaches: true,
