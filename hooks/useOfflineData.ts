@@ -11,7 +11,14 @@ import { getRuchers, createRucher, updateRucher, deleteRucher } from '@/lib/api/
 import { getElevages, createElevage, updateElevage, deleteElevage } from '@/lib/api/elevage'
 import type { Parcelle, Rucher, Elevage } from '@/types'
 import { toast } from 'sonner'
-import { v4 as uuid } from 'crypto'
+const uuid = () =>
+  typeof crypto !== 'undefined' && crypto.randomUUID
+    ? crypto.randomUUID()
+    : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
+        const r = Math.random() * 16 | 0
+        const v = c === 'x' ? r : (r & 0x3 | 0x8)
+        return v.toString(16)
+      })
 
 // ─── Parcelles ─────────────────────────────────────────────────────────────
 
