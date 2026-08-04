@@ -1,14 +1,15 @@
 // app/dashboard/layout.tsx
 'use client'
 
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { useRouter, usePathname } from 'next/navigation'
 import Link from 'next/link'
 import Image from 'next/image'
 import {
   Map, LayoutDashboard, Wheat, Beef, Carrot,
   Search, Settings, LogOut, ChevronRight, RefreshCw,
-  Share2, Download, Bell, Crown, History, CalendarDays, FileText, Users
+  Share2, Download, Bell, Crown, History, CalendarDays, FileText, Users,
+  Menu, X
 } from 'lucide-react'
 import { useAuth } from '@/hooks/useAuth'
 import { useSync } from '@/hooks/useSync'
@@ -39,6 +40,13 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   const { isOnline, status, lastSync, sync } = useSync()
   const router   = useRouter()
   const pathname = usePathname()
+  const [sidebarOpen, setSidebarOpen] = useState(false)
+  const [mounted, setMounted] = useState(false)
+
+  useEffect(() => { setMounted(true) }, [])
+
+  // close sidebar when route changes (mobile)
+  useEffect(() => { setSidebarOpen(false) }, [pathname])
 
   useEffect(() => {
     if (!loading && !user) router.push('/auth/login')
@@ -65,7 +73,16 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   return (
     <div className="flex h-screen overflow-hidden" style={{background: '#f5f0e8'}}>
       {/* Sidebar */}
-      <aside className="w-64 flex flex-col shadow-lg shrink-0" style={{background: '#0d2b1a', borderRight: '1px solid rgba(201,168,76,0.2)'}}>
+      {/* Mobile overlay */}
+      {mounted && sidebarOpen && (
+        <div onClick={() => setSidebarOpen(false)}
+          className="fixed inset-0 z-40 lg:hidden"
+          style={{background: 'rgba(0,0,0,0.5)'}} />
+      )}
+
+      <aside
+        className={`w-64 flex flex-col shadow-lg shrink-0 fixed lg:static inset-y-0 left-0 z-50 transition-transform duration-300 lg:translate-x-0 ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'}`}
+        style={{background: '#0d2b1a', borderRight: '1px solid rgba(201,168,76,0.2)'}}>
         {/* Logo */}
         <div className="px-6 py-5" style={{borderBottom: '1px solid rgba(201,168,76,0.2)'}}>
           <div className="flex items-center gap-3">
@@ -75,6 +92,10 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               <p className="text-xs" style={{color: 'rgba(201,168,76,0.5)'}}>Gestion Agricole</p>
             </div>
             <NotificationBell />
+            <button onClick={() => setSidebarOpen(false)}
+              className="lg:hidden p-1 rounded-lg" aria-label="Fermer">
+              <X size={20} style={{color: '#c9a84c'}} />
+            </button>
           </div>
         </div>
 
@@ -148,7 +169,18 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       </aside>
 
       {/* Main content */}
-      <div className="flex-1 flex flex-col overflow-hidden">
+      <div className="flex-1 flex flex-col overflow-hidden min-w-0">
+        {/* Mobile top bar */}
+        <div className="lg:hidden flex items-center gap-3 px-4 py-3 shadow-sm shrink-0"
+          style={{background: '#0d2b1a'}}>
+          <button onClick={() => setSidebarOpen(true)}
+            className="p-2 -ml-2 rounded-lg" aria-label="Menu">
+            <Menu size={22} style={{color: '#c9a84c'}} />
+          </button>
+          <Image src="/logo.png" alt="FilahaDzair" width={28} height={28} className="rounded-lg" />
+          <span className="font-bold text-sm" style={{color: '#c9a84c'}}>FilahaDzair</span>
+        </div>
+
         <OfflineBanner />
         <main className="flex-1 overflow-auto">
           {children}
