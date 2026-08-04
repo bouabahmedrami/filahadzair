@@ -266,7 +266,7 @@ function SecuriteTab({ lang, t }: { lang: Lang; t: Function }) {
     if (form.next.length < 6) { toast.error(lang === 'ar' ? '6 احرف على الاقل' : 'Minimum 6 caracteres'); return }
     setSaving(true)
     try {
-      await updatePassword(form.current, form.next)
+      await updatePassword(form.next)
       toast.success(lang === 'ar' ? 'تم تغيير كلمة المرور' : 'Mot de passe modifie !')
       setForm({ current: '', next: '', confirm: '' })
     } catch (e: any) { toast.error(e.message)
